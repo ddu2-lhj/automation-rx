@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbf7ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14110d" media="(prefers-color-scheme: dark)">
+<title>자동화 처방전 — 반복 업무, 얼마 아끼는지 3분 만에</title>
+<meta name="description" content="업종과 반복 업무만 고르면 월 절감 시간·금액·우선순위와 30일 실행 계획을 무료로 계산합니다. 가입 없음, 개인정보 수집 없음.">
+<style>
+  :root{color-scheme:light;--paper:#fbf7ef;--card:#fffdf8;--surface:#ffffff;--surface-alt:#fcfaf5;--chip:#efece6;--ink:#2b2622;--muted:#6b6258;--line:#e6dccb;--line-strong:#c9bca5;--green:#2e6b58;--green-hover:#255747;--green-soft:#e3f0ea;--green-line:#bcdccd;--on-green:#ffffff;--amber:#d9922b;--amber-soft:#fdf1dc;--amber-ink:#8a5a0c;--amber-line:#f0d39a;--red:#b8442a;--red-soft:#fdeae4;--red-line:#f0c3b6;--blue:#3b6ea5;--blue-soft:#e8f0f9;--radius:16px}
+  @media (prefers-color-scheme: dark){
+    :root{color-scheme:dark;--paper:#14110d;--card:#1d1914;--surface:#241f19;--surface-alt:#1a1611;--chip:#2e2820;--ink:#f3eee4;--muted:#c2b7a7;--line:#3a332a;--line-strong:#5d5243;--green:#82c9ab;--green-hover:#9ad7bd;--green-soft:#1c332b;--green-line:#2f5145;--on-green:#0b1f18;--amber:#e3a94e;--amber-soft:#3a2c16;--amber-ink:#f2ca85;--amber-line:#6a5227;--red:#f39a85;--red-soft:#3a2019;--red-line:#6e3a2c;--blue:#93bce6;--blue-soft:#1c2d40}
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;line-height:1.6;overflow-wrap:break-word}
+  a{color:inherit}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 18px}
+  header{border-bottom:1px solid var(--line);background:var(--paper);background:color-mix(in srgb, var(--paper) 94%, transparent);position:sticky;top:0;z-index:10}
+  header .wrap{display:flex;align-items:center;justify-content:space-between;height:58px}
+  .brand{font-weight:800;text-decoration:none;font-size:18px}
+  .brand small{font-weight:500;color:var(--muted);font-size:12px;margin-left:8px}
+  nav a{text-decoration:none;font-size:14px;padding:6px 10px;border-radius:8px}
+  nav a:hover{background:var(--green-soft)}
+  .hero{padding:56px 0 30px;text-align:left}
+  .kicker{display:inline-block;background:var(--green-soft);color:var(--green);font-weight:700;font-size:13px;padding:4px 10px;border-radius:999px}
+  h1{font-size:clamp(30px,5vw,48px);line-height:1.18;letter-spacing:-.025em;margin:16px 0 12px}
+  .lead{font-size:18px;color:var(--muted);max-width:720px;margin:0}
+  .cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:13px 22px;font-size:16px;font-weight:800;text-decoration:none;cursor:pointer}
+  .btn.primary{background:var(--green);border-color:var(--green);color:var(--on-green)}
+  .btn:hover{border-color:var(--line-strong)}
+  .note{font-size:13px;color:var(--muted)}
+  section{padding:26px 0}
+  h2{font-size:24px;letter-spacing:-.02em;margin:0 0 6px}
+  .sub{color:var(--muted);margin:0 0 18px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .card h3{margin:0 0 6px;font-size:17px}
+  .card p{margin:0;font-size:14.5px;color:var(--muted)}
+  .num{display:inline-flex;width:28px;height:28px;border-radius:50%;background:var(--green);color:var(--on-green);align-items:center;justify-content:center;font-weight:800;font-size:14px;margin-bottom:8px}
+  .flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+  .flow .card{position:relative}
+  .big-num{font-size:28px;font-weight:800;letter-spacing:-.02em;color:var(--green)}
+  .list{margin:8px 0 0;padding-left:18px;font-size:14.5px}
+  .list li{margin:4px 0}
+  .compare{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:14px}
+  .compare th,.compare td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  .compare th{background:var(--paper);font-size:12.5px;color:var(--muted)}
+  .compare tr:last-child td{border-bottom:none}
+  .compare .us{background:var(--green-soft);font-weight:700}
+  .faq details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+  .faq summary{font-weight:700;cursor:pointer}
+  .faq p{margin:8px 0 0;color:var(--muted);font-size:14.5px}
+  .banner{background:var(--green);color:var(--on-green);border-radius:var(--radius);padding:26px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+  .banner h2{margin:0 0 4px}
+  .banner p{margin:0;opacity:.9;font-size:14.5px}
+  .banner .btn{background:var(--surface);border-color:var(--surface);color:var(--green)}
+  footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--muted);font-size:13px;margin-top:20px}
+  footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  @media (max-width:680px){.hero{padding:34px 0 16px} .compare{font-size:13px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="landing.html">자동화 처방전 <small>AI 업무 자동화 진단</small></a>
+    <nav>
+      <a href="index.html">무료 진단</a>
+      <a href="sales.html">실행 키트</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap">
+    <span class="kicker">무료 · 가입 없음 · 개인정보 수집 없음</span>
+    <h1>반복 업무, 한 달에<br>몇 시간인지 아세요?</h1>
+    <p class="lead">업종을 고르고 반복하는 일에 체크만 하세요. <b>월 절감 시간·금액</b>, <b>우선순위 3개</b>, <b>추가 구독료 0원 스택</b>, <b>30일 실행 계획</b>을 3분 만에 계산해 드립니다. 계산은 브라우저에서만 이뤄지고 입력값은 어디에도 전송되지 않습니다.</p>
+    <div class="cta">
+      <a class="btn primary" href="index.html#diagnose">3분 무료 진단 시작 →</a>
+      <a class="btn" href="sales.html">실행 키트 먼저 보기</a>
+    </div>
+    <p class="note" style="margin-top:12px">대부분의 무료 도구는 "추정"에서 멈추거나 이메일을 요구합니다. 여기서는 가입 없이 결과와 설계도까지 보여 드립니다.</p>
+  </section>
+
+  <section class="wrap">
+    <h2>왜 진단부터일까요</h2>
+    <p class="sub">"자동화해야 하는 건 아는데 뭐부터 할지 모르겠다"가 가장 흔한 이유입니다.</p>
+    <div class="grid">
+      <div class="card">
+        <div class="big-num">83.3%</div>
+        <p>디지털·AI를 쓰는 국내 소상공인 중 <b>입문·기초 단계</b> 비율 (중기중앙회, 2026-06, 500개사). 스스로 자동화를 설계할 수 있는 중급 이상은 16.8%뿐입니다.</p>
+      </div>
+      <div class="card">
+        <div class="big-num">65.3%</div>
+        <p>AI를 도입하지 않는 소상공인의 1위 이유: <b>"필요성을 느끼지 못해서"</b> (경기도시장상권진흥원, 2026-08). 해보면 69.8%가 "시간 단축"을 체감합니다.</p>
+      </div>
+      <div class="card">
+        <div class="big-num">39만 원</div>
+        <p>무료 계산기 다음 단계인 국내 진단 리포트의 한 가격대. 그 아래에도, 그 위에도 빈칸이 있습니다 — <b>2만~7만 원대, "진단 + 실제로 돌아가는 파일"</b>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2>어떻게 동작하나요</h2>
+    <p class="sub">들어가는 시간은 3분, 준비물은 없습니다.</p>
+    <div class="flow">
+      <div class="card"><span class="num">1</span><h3>업종 선택</h3><p>쇼핑몰·미용실·카페·학원·부동산·사무소·의원·프리랜서·시공·도매 등 11개 업종·반복 업무 67개 프리셋 중 고릅니다.</p></div>
+      <div class="card"><span class="num">2</span><h3>반복 업무 체크</h3><p>횟수·건당 시간·자동화 가능성·난이도만 확인합니다. 기본값이 이미 채워져 있습니다.</p></div>
+      <div class="card"><span class="num">3</span><h3>결과·설계도</h3><p>월·연 절감액, 우선순위 TOP 3, 각 업무의 자동화 설계도와 30일 계획, PDF 저장·JSON 내려받기까지.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2>이런 점이 다릅니다</h2>
+    <p class="sub">시장의 가격대와 제공 범위를 관찰한 비교입니다. (기준일 2026-12-21)</p>
+    <div style="overflow-x:auto">
+      <table class="compare">
+        <thead>
+          <tr><th>구분</th><th>무료 계산기</th><th>자동화 전자책·강의</th><th>구축 대행</th><th>자동화 처방전</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>가격대</td><td>0원</td><td>1.5만~9.9만 원</td><td>15만~700만 원</td><td class="us">0원 진단 / 키트 2.9만~7.9만 원</td></tr>
+          <tr><td>내 업무 숫자로 계산</td><td>일부</td><td>보통 없음</td><td>있음(사람 인터뷰)</td><td class="us">있음(3분, 가입 없음)</td></tr>
+          <tr><td>실제로 돌아가는 파일</td><td>없음</td><td>일부, 검증 드묾</td><td>있음(계정에 남음)</td><td class="us">있음(스크립트·JSON·샘플·테스트)</td></tr>
+          <tr><td>추가 구독료</td><td>-</td><td>도구별로 다름</td><td>외부 구독·API 별도인 경우 많음</td><td class="us">0원 스택(Apps Script+Gemini 무료)</td></tr>
+          <tr><td>사람 승인·실패 알림</td><td>없음</td><td>드묾</td><td>상품마다 다름</td><td class="us">기본 포함</td></tr>
+          <tr><td> 걸리는 시간</td><td>3분</td><td>수 시간</td><td>영업일 1~14일</td><td class="us">진단 3분 · 셋업 30분~</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="wrap faq">
+    <h2>자주 묻는 질문</h2>
+    <details><summary>정말 무료인가요? 이메일을 안 받나요?</summary><p>네. 진단 도구는 가입·이메일 없이 동작하고, 어떤 입력값도 서버로 보내지 않습니다. 입력은 이 브라우저에만 저장됩니다.</p></details>
+    <details><summary>계산 결과가 실제와 다를 수 있나요?</summary><p>절감 시간·금액은 입력값(횟수·시간·시급·자동화 가능성)과 가정(기본 절감률 70%)으로 계산한 추정치입니다. 성과를 보장하지 않으며, 시급과 절감률을 직접 바꿔 보수적으로 조정할 수 있습니다.</p></details>
+    <details><summary>코딩을 몰라도 되나요?</summary><p>진단은 클릭만으로 됩니다. 실행 키트의 코드는 복사해 붙여넣고 설정값만 바꾸는 구조로 만들었고, 30일 체크리스트로 순서를 안내합니다.</p></details>
+    <details><summary>어떤 도구를 사야 하나요?</summary><p>기본은 추가 결제 0원입니다. 이미 쓰는 Google 계정(Sheets·Apps Script)과 Gemini 무료 티어로 하루 수십~200건을 돌립니다. 처리량이 많으면 n8n·Make로 옮기는 경로를 안내합니다.</p></details>
+    <details><summary>개인정보는 어디에 저장되나요?</summary><p>어디에도 저장되지 않습니다. 진단 도구는 외부 요청을 보내지 않는 단일 HTML 파일이며, "JSON 내려받기"를 누르면 내 컴퓨터에 파일로 저장됩니다.</p></details>
+  </section>
+
+  <section class="wrap">
+    <div class="banner">
+      <div>
+        <h2>3분이면 내 숫자가 나옵니다</h2>
+        <p>가입 없이, 지금 한 번 진단해 보세요.</p>
+      </div>
+      <a class="btn" href="index.html#diagnose">무료 진단 시작 →</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>자동화 처방전 · 무료 진단 도구 (v1.1.0) · 입력값은 브라우저에만 저장됩니다.</span>
+    <span><a href="index.html">진단</a> · <a href="sales.html">실행 키트</a></span>
+  </div>
+</footer>
+</body>
+</html>

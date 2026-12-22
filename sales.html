@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbf7ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14110d" media="(prefers-color-scheme: dark)">
+<title>실행 키트 — 자동화 처방전 (진단 + 돌아가는 자동화 파일)</title>
+<meta name="description" content="업종별 업무 자동화 진단 설계서와 Google Apps Script·n8n·프롬프트 실행 키트. 추가 구독료 0원 스택, 사람 승인 게이트, 테스트 결과표 포함.">
+<style>
+  :root{color-scheme:light;--paper:#fbf7ef;--card:#fffdf8;--surface:#ffffff;--surface-alt:#fcfaf5;--chip:#efece6;--ink:#2b2622;--muted:#6b6258;--line:#e6dccb;--line-strong:#c9bca5;--green:#2e6b58;--green-hover:#255747;--green-soft:#e3f0ea;--green-line:#bcdccd;--on-green:#ffffff;--amber:#d9922b;--amber-soft:#fdf1dc;--amber-ink:#8a5a0c;--amber-line:#f0d39a;--red:#b8442a;--red-soft:#fdeae4;--red-line:#f0c3b6;--blue:#3b6ea5;--blue-soft:#e8f0f9;--radius:16px}
+  @media (prefers-color-scheme: dark){
+    :root{color-scheme:dark;--paper:#14110d;--card:#1d1914;--surface:#241f19;--surface-alt:#1a1611;--chip:#2e2820;--ink:#f3eee4;--muted:#c2b7a7;--line:#3a332a;--line-strong:#5d5243;--green:#82c9ab;--green-hover:#9ad7bd;--green-soft:#1c332b;--green-line:#2f5145;--on-green:#0b1f18;--amber:#e3a94e;--amber-soft:#3a2c16;--amber-ink:#f2ca85;--amber-line:#6a5227;--red:#f39a85;--red-soft:#3a2019;--red-line:#6e3a2c;--blue:#93bce6;--blue-soft:#1c2d40}
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;line-height:1.6;overflow-wrap:break-word}
+  img{max-width:100%;height:auto;display:block}
+  .thumb{margin:18px 0 0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;max-width:720px;background:var(--card)}
+  a{color:inherit}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 18px}
+  header{border-bottom:1px solid var(--line);background:var(--paper);background:color-mix(in srgb, var(--paper) 94%, transparent);position:sticky;top:0;z-index:10}
+  header .wrap{display:flex;align-items:center;justify-content:space-between;height:58px}
+  .brand{font-weight:800;text-decoration:none;font-size:18px}
+  .brand small{font-weight:500;color:var(--muted);font-size:12px;margin-left:8px}
+  nav a{text-decoration:none;font-size:14px;padding:6px 10px;border-radius:8px}
+  nav a:hover{background:var(--green-soft)}
+  .hero{padding:48px 0 24px}
+  .kicker{display:inline-block;background:var(--amber-soft);color:var(--amber-ink);font-weight:700;font-size:13px;padding:4px 10px;border-radius:999px}
+  h1{font-size:clamp(28px,4.6vw,44px);line-height:1.2;letter-spacing:-.025em;margin:14px 0 10px}
+  .lead{font-size:17.5px;color:var(--muted);max-width:760px;margin:0}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:11px 18px;font-size:15px;font-weight:800;text-decoration:none;cursor:pointer}
+  .btn.primary{background:var(--green);border-color:var(--green);color:var(--on-green)}
+  .btn.big{padding:14px 24px;font-size:16.5px}
+  .btn.disabled{background:var(--chip);border-color:var(--chip);color:var(--muted);cursor:not-allowed}
+  section{padding:24px 0}
+  h2{font-size:24px;letter-spacing:-.02em;margin:0 0 6px}
+  .sub{color:var(--muted);margin:0 0 16px}
+  .tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;align-items:stretch}
+  .tier{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);padding:20px;display:flex;flex-direction:column}
+  .tier.featured{border-color:var(--green);box-shadow:0 10px 30px rgba(46,107,88,.12);position:relative}
+  .tier .tag{position:absolute;top:-12px;left:18px;background:var(--green);color:var(--on-green);font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px}
+  .tier h3{margin:0;font-size:18px}
+  .price{font-size:32px;font-weight:800;letter-spacing:-.02em;margin:6px 0 2px}
+  .tier .desc{font-size:13.5px;color:var(--muted);margin:0 0 12px}
+  .tier ul{margin:0 0 16px;padding-left:18px;font-size:14px}
+  .tier li{margin:5px 0}
+  .tier .spacer{flex:1}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .card h3{margin:0 0 6px;font-size:16.5px}
+  .card p{margin:0;font-size:14px;color:var(--muted)}
+  .files{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .file{display:grid;grid-template-columns:minmax(180px,1.1fr) 2fr;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line);font-size:14px}
+  .file:last-child{border-bottom:none}
+  .file code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:1px 6px;word-break:break-all}
+  .file span{color:var(--muted)}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:14px}
+  th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{background:var(--paper);font-size:12.5px;color:var(--muted)}
+  tr:last-child td{border-bottom:none}
+  td.c{text-align:center}
+  .yes{color:var(--green);font-weight:800}
+  .no{color:var(--muted)}
+  .notice{background:var(--amber-soft);border:1px solid var(--amber-line);border-radius:12px;padding:14px 16px;font-size:14px}
+  .disclaimer{font-size:12.5px;color:var(--muted);background:var(--paper);border:1px dashed var(--line);border-radius:10px;padding:11px 13px}
+  .faq details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+  .faq summary{font-weight:700;cursor:pointer}
+  .faq p{margin:8px 0 0;color:var(--muted);font-size:14.5px}
+  .cta-box{background:var(--green);color:var(--on-green);border-radius:var(--radius);padding:26px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+  .cta-box h2{margin:0 0 4px}
+  .cta-box p{margin:0;opacity:.92;font-size:14.5px}
+  .cta-box .btn{background:var(--surface);border-color:var(--surface);color:var(--green)}
+  footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--muted);font-size:13px;margin-top:20px}
+  footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  @media (max-width:680px){.hero{padding:30px 0 14px} .file{grid-template-columns:1fr} th,td{padding:8px 9px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="landing.html">자동화 처방전 <small>AI 업무 자동화 진단</small></a>
+    <nav>
+      <a href="index.html">무료 진단</a>
+      <a href="sales.html">실행 키트</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap">
+    <span class="kicker">디지털 상품 · 결제 후 즉시 다운로드 · 7일 환불</span>
+    <h1>진단에서 끝내지 말고,<br>이번 주에 실제로 돌리세요.</h1>
+    <p class="lead">「자동화 처방전 실행 키트」는 업종별 진단 설계서와, 복사해 붙여넣으면 우리 계정에서 돌아가는 자동화 파일 8종(Google Apps Script 3 · n8n 워크플로우 JSON 1 · 리뷰 답글 프롬프트팩 1 · 30일 체크리스트 1 · 무료 한도표 1 · 테스트 결과표 1) + 사용 안내 README, 그리고 외부 API 없이 바로 돌려볼 수 있는 <b>규칙 기반 자동화 데모</b>(샘플 데이터 포함)로 구성됩니다. <b>추가 구독료 0원 스택</b> 기준으로 만들었고, 외부로 나가는 발송은 <b>사람이 확인한 뒤에만</b> 합니다.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:22px">
+      <a class="btn primary big" href="index.html#diagnose">먼저 무료 진단 해보기 →</a>
+      <a class="btn big" href="#tiers">패키지·가격 보기</a>
+    </div>
+    <figure class="thumb"><img src="assets/kmong_thumbnail.png" alt="자동화 처방전 실행 키트 대표 이미지 — 문의 분류·요약 자동화와 무료 진단 도구" width="1200" height="900" loading="lazy"></figure>
+  </section>
+
+  <section class="wrap" id="tiers">
+    <h2>패키지</h2>
+    <p class="sub">가격은 모두 원타임입니다(구독 아님). 진단 도구는 무료로 계속 쓸 수 있습니다.</p>
+    <div class="tiers">
+      <div class="tier">
+        <h3>BASIC · 진단 설계서</h3>
+        <div class="price">29,000원</div>
+        <p class="desc">"무엇부터, 왜, 얼마나"를 문서로 잡고 싶을 때</p>
+        <ul>
+          <li>진단·설계서 PDF (우선순위 3개·예상 절감·30일 계획·주의사항)</li>
+          <li>무료 스택 한도표</li>
+          <li>업종별 톤 가이드 10개 업종 + 리뷰·문의 답글 프롬프트 14종 (02 파일)</li>
+        </ul>
+        <div class="spacer"></div>
+        <button type="button" class="btn" data-cta="basic">구매 링크 준비 중</button>
+      </div>
+      <div class="tier featured">
+        <span class="tag">가장 많이 선택하는 구성</span>
+        <h3>STANDARD · 실행 키트</h3>
+        <div class="price">49,000원</div>
+        <p class="desc">이번 주에 하나라도 돌려 보려는 분께</p>
+        <ul>
+          <li><b>BASIC 전체 포함</b></li>
+          <li>실행 키트 파일 8종 + 사용 안내 README (아래 목록)</li>
+          <li>자동화 데모 auto_digest.py + 샘플 데이터 3종 + 예시 결과</li>
+          <li>30분 셋업 순서·30일 체크리스트·테스트 결과표</li>
+          <li>무료 스택 한도표 (2026-12-21 확인)</li>
+        </ul>
+        <div class="spacer"></div>
+        <button type="button" class="btn primary" data-cta="standard">구매 링크 준비 중</button>
+      </div>
+      <div class="tier">
+        <h3>PREMIUM · 업종 맞춤</h3>
+        <div class="price">79,000원</div>
+        <p class="desc">우리 업무 이름·항목·시트에 맞게 1개를 고쳐 드립니다</p>
+        <ul>
+          <li><b>STANDARD 전체 포함</b></li>
+          <li>업무 1개 맞춤 조정 1회 (서면 질문지 기반)</li>
+          <li>영업일 5일 · 수정 1회</li>
+          <li>대행 구축이 아니라 "내 계정에 남는 파일"입니다</li>
+        </ul>
+        <div class="spacer"></div>
+        <button type="button" class="btn" data-cta="premium">구매 링크 준비 중</button>
+      </div>
+    </div>
+    <p class="sub" style="margin-top:10px">결제 단계에서 판매 채널 이용료가 붙을 수 있습니다(크몽 결제 시 4.5% VAT 포함). 구매 전 상품 페이지에서 최종 금액을 확인해 주세요.</p>
+  </section>
+
+  <section class="wrap">
+    <h2>실행 키트에 들어 있는 것 (STANDARD)</h2>
+    <p class="sub">모든 파일은 고객 계정에서 실행됩니다. 외부 서버·판매자 계정에 의존하지 않습니다. <b>kit/ 9개 파일</b>(자동화 파일 8종 + 사용 안내 README) + <b>automation/ 4개 항목</b>(데모 스크립트·샘플 데이터·예시 결과·사용 안내 README).</p>
+    <div class="files">
+      <div class="file"><code>kit/01_문의분류_요약_시트.gs</code><span>Gmail·폼 문의 → Gemini 분류·요약 → Google Sheet 기록 → 긴급 문의 알림. 상태 열·실패 알림·하루 상한 포함. (DRY_RUN 지원)</span></div>
+      <div class="file"><code>kit/02_리뷰답글_프롬프트팩.md</code><span>업종별 톤 가이드 + 리뷰·피드백·문의 답글 프롬프트 14종 + 금지 표현·사실 확인 규칙</span></div>
+      <div class="file"><code>kit/03_견적서_초안_자동생성.gs</code><span>요청 시트 한 줄 → 단가표 계산(할인·부가세) → Google Docs 견적서 PDF → 합계·PDF 링크 기록. 초안 문구·오류 기록·중복ID 방지 포함</span></div>
+      <div class="file"><code>kit/04_주간리포트_자동메일.gs</code><span>기간 데이터 집계(기본 7일) → 요약 표 HTML 메일 → 실행 로그. 데이터 없음·실패도 메일·로그로 알림</span></div>
+      <div class="file"><code>kit/05_n8n_문의분류_워크플로우.json</code><span>n8n이 이미 있다면: Webhook → 규칙 분류 → (선택) Gemini → Sheets/메일. 노드·연결 구조 검증된 JSON</span></div>
+      <div class="file"><code>kit/06_30일_셋업_체크리스트.md</code><span>1주차 1개만·2주차 관찰·3주차 추가·4주차 정리의 체크리스트와 실패 대응표</span></div>
+      <div class="file"><code>kit/07_무료스택_한도표.md</code><span>Apps Script·Gemini·Make·Zapier·n8n 무료 한도와 초과 시 선택지 (출처·확인일 포함)</span></div>
+      <div class="file"><code>kit/08_테스트_결과표.md</code><span>무엇을 어떻게 검증했는지, 실제로 안 돌아갈 때의 체크 순서</span></div>
+      <div class="file"><code>kit/README.md</code><span>키트 사용 안내 — 구성 8종·30분 셋업 순서·안전 원칙·라이선스</span></div>
+      <div class="file"><code>automation/auto_digest.py</code><span>외부 API 없이 바로 돌려보는 규칙 기반 자동화 데모 — 문의 분류·안전한 답장 초안·리뷰 4분류·주문·입금 대조 → 주간 다이제스트(MD·HTML)</span></div>
+      <div class="file"><code>automation/sample_data/</code><span>샘플 데이터 3종 — 문의 10건(inquiries.csv)·리뷰 8건(reviews.csv)·주문 10행(orders.csv, 중복 1건 포함)</span></div>
+      <div class="file"><code>automation/out/</code><span>데모 실행 결과 예시 — weekly_digest.md·weekly_digest.html</span></div>
+      <div class="file"><code>automation/README.md</code><span>자동화 데모 사용 안내 — 구성·실행 명령·결과 파일·원칙</span></div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2>누구에게 맞고, 누구에게는 안 맞나요</h2>
+    <div class="grid">
+      <div class="card"><h3>이런 분께 맞습니다</h3><p>· 반복 문의·리뷰·견적·정산을 혼자 처리하는 1인 사업자·소상공인<br>· 업종 11개 × 반복 업무 67개 프리셋에서 내 업무부터 찾고 싶은 분<br>· 도구를 새로 사지 않고 "이미 쓰는 Google 계정"으로 시작하고 싶은 분<br>· 외주를 맡기기 전에 범위와 조건을 먼저 정리하고 싶은 분<br>· 팀에 넘길 수 있는 문서·파일이 필요한 프리랜서·1인 에이전시</p></div>
+      <div class="card"><h3>이런 분께는 안 맞습니다</h3><p>· "완전 자동으로 고객에게 답장·환불까지"를 원하시는 분(사람 승인이 기본입니다)<br>· 로그인 우회·캡차 우회·약관 위반 수집을 원하시는 분<br>· 별도 서버 구축·앱 개발이 필요한 분<br>· 성과·매출을 보장받고 싶은 분(절감액은 추정치입니다)</p></div>
+      <div class="card"><h3>작업·환불 조건</h3><p>· BASIC·STANDARD: 결제 후 즉시 파일 다운로드<br>· PREMIUM 맞춤: 질문지 회신 후 영업일 5일, 수정 1회<br>· 파일 수령 후 7일 내 사유 불문 환불(첫 구매 기준)<br>· 포함/제외: 파일·가이드 포함 / 대행 구축·계정 생성·유료 도구 구독은 제외</p></div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2>시장 가격대와 비교</h2>
+    <p class="sub">2026-12-21 조사 기준이며, 경쟁사 이름이 아니라 시장에서 관찰된 가격대입니다.</p>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>항목</th><th>자동화 처방전 실행 키트</th><th>국내 진단·설계 리포트</th><th>크몽 구축 대행</th><th>자동화 전자책</th></tr></thead>
+        <tbody>
+          <tr><td>가격대</td><td class="yes">29,000~79,000원</td><td>20,000~120,000원 (일부 390,000원)</td><td>150,000~700,000원 (상위 250만 원)</td><td>15,000~89,000원</td></tr>
+          <tr><td>실제 파일 제공</td><td class="yes">포함 (gs·json·md)</td><td class="no">리포트만</td><td>포함 (사람이 구축)</td><td class="no">PDF 중심</td></tr>
+          <tr><td>추가 구독료</td><td class="yes">0원 스택 안내</td><td>도구별 상이</td><td class="no">외부 구독·API 별도</td><td>도구별 상이</td></tr>
+          <tr><td>대기·작업일</td><td class="yes">즉시(맞춤은 영업일 5일)</td><td>영업일 3~5일</td><td>영업일 2~14일</td><td>즉시</td></tr>
+          <tr><td>테스트·실패 알림</td><td class="yes">포함</td><td class="no">—</td><td>상품마다 다름</td><td class="no">드묾</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="wrap faq">
+    <h2>자주 묻는 질문</h2>
+    <details><summary>코딩을 모르는데 쓸 수 있나요?</summary><p>네. 파일을 복사해 Apps Script 편집기에 붙여넣고, 맨 위 CONFIG 값(시트 주소·알림 메일 등)만 바꾼 뒤 initSetup()을 한 번 실행합니다. 설정 점검·시트 준비·템플릿 생성을 한 번에 해 주고, 30분 셋업 순서와 실패 대응표를 함께 드립니다. 다만 "완전 무지"보다는 Google Sheets를 한 번이라도 열어 본 분께 맞습니다.</p></details>
+    <details><summary>API 비용은 얼마나 나오나요?</summary><p>기본 스택(Gemini 2.5 Flash/Flash-Lite 무료 티어)에서는 0원입니다. 무료 한도는 프로젝트별로 AI Studio에 표시되며, 하루 수십~200건 규모가 목표입니다. 초과하면 n8n·Make·유료 API로 옮기는 선택지를 안내합니다.</p></details>
+    <details><summary>AI가 고객에게 자동으로 답장하나요?</summary><p>아니요. 초안·분류·요약만 만들고, 외부 발송·결제·계약·개인정보 처리는 사람이 확인한 뒤 합니다. 이 "사람 승인 게이트"가 사고를 막는 기본 안전장치입니다.</p></details>
+    <details><summary>n8n이 없어도 되나요?</summary><p>네. 기본은 Google Apps Script(무료)이고, n8n용 JSON은 이미 n8n을 쓰거나 나중에 옮기려는 분을 위한 선택 파일입니다. n8n JSON은 구조·문법을 검증했으며, 실제 환경에서 쓰기 전 샘플 데이터로 테스트 방법을 08_테스트_결과표에 적었습니다.</p></details>
+    <details><summary>환불은 되나요?</summary><p>파일 수령 후 7일 내에 말씀하시면 사유를 묻지 않고 환불합니다. 실행이 안 되거나 설명과 다르면 어떤 부분이 막혔는지 알려 주세요. 먼저 체크 순서를 보내드리고, 해결이 안 되면 환불합니다.</p></details>
+    <details><summary>이 상품은 AI로 만들었나요?</summary><p>네. 설계서·코드·프롬프트 초안은 AI 도구로 작성하고, 테스트·검수는 사람이 했습니다. 절감 시간·금액은 입력값 기준 추정치이며 성과를 보장하지 않습니다.</p></details>
+  </section>
+
+  <section class="wrap">
+    <div class="notice">구매 안내: 판매 채널 등록·심사 후 구매 버튼이 열립니다. 결제·환불·작업 조건은 등록 시 최종 문구로 확정되며, 구매 전 상품 페이지에서 최종 금액과 조건을 확인하실 수 있습니다.</div>
+  </section>
+
+  <section class="wrap">
+    <div class="cta-box">
+      <div>
+        <h2>먼저 내 숫자부터 확인하세요</h2>
+        <p>무료 진단은 가입 없이 3분이면 끝납니다. 그 결과를 보고 키트가 필요한지 결정하세요.</p>
+      </div>
+      <a class="btn" href="index.html#diagnose">무료 진단 시작 →</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>자동화 처방전 · 실행 키트 (v1.1.0) · 기준일 2026-12-21</span>
+    <span><a href="index.html">진단</a> · <a href="landing.html">소개</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  // 시제품 단계: 구매 CTA는 판매 채널 링크가 연결되기 전까지 안내만 한다.
+  document.querySelectorAll('[data-cta]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      alert('구매 링크 준비 중입니다. 판매 채널 등록 후 이 버튼에 링크를 연결합니다.');
+    });
+  });
+})();
+</script>
+</body>
+</html>
